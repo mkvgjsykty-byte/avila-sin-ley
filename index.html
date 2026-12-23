@@ -96,7 +96,7 @@ button:disabled{opacity:.6}
 #big.band #bt{background:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 18%,rgba(0,0,0,.62) 82%,transparent);padding:12px 16vw 8px}
 #big.dead #bt{color:#d8261c}#big.bust #bt{color:#5aa8ff}#big.win #bt{color:#ffd23f}
 body.grey #c{filter:grayscale(.85) contrast(1.15) brightness(.85);transition:filter 1s}
-#mini{pointer-events:auto;cursor:pointer}
+#mini{pointer-events:auto;cursor:pointer}#mapb{top:calc(11px + var(--sa-t));left:calc(11px + var(--sa-l));background:#f2c84b;color:#1a1410;font:700 11px/1 sans-serif;padding:3px 5px;border-radius:4px;pointer-events:none}
 #fmap{position:fixed;inset:0;z-index:50;background:rgba(14,11,8,.94);display:none;touch-action:none}
 #fmap canvas{position:absolute;inset:0;width:100%;height:100%}
 #fmap .fb{position:absolute;bottom:calc(14px + var(--sa-b));padding:10px 18px;border-radius:10px;border:2px solid #1a1410;background:#f2e6c9;font:600 15px Inter,sans-serif;color:#1a1410}
@@ -110,7 +110,7 @@ body.grey #c{filter:grayscale(.85) contrast(1.15) brightness(.85);transition:fil
 </head><body>
 <canvas id="c"></canvas>
 <div id="vig"></div>
-<canvas id="mini" class="o"></canvas>
+<canvas id="mini" class="o"></canvas><div id="mapb" class="o">MAPA</div>
 <div id="fmap"><canvas id="fmc"></canvas><div id="fmh">Arrastra para moverte · pellizca o usa + y − para el zoom · toca para marcar destino</div><button id="fmw" class="fb">Quitar marca</button><div id="fmzb"><button id="fmzi" class="fz">+</button><button id="fmzo" class="fz">−</button><button id="fmme" class="fz" style="font-size:15px">Yo</button></div><button id="fmx" class="fb">Volver</button></div>
 <div id="zone" class="o ol">Ávila</div>
 <div id="yem" class="o">Yemas doradas: 0 / 14</div>
@@ -447,7 +447,7 @@ function buildScene(){
  const cobR=r=>SF(r)===1||(r.k>=2&&oldR(r)&&SF(r)!==2);rm(ribbon(carR.filter(cobR),.05,r=>r.w),'#ffffff',-4,TX.cobble);rm(ribbon(carR.filter(r=>!cobR(r)&&SF(r)===2),.05,r=>r.w),'#ffffff',-4,TX.slab);rm(ribbon(carR.filter(r=>!cobR(r)&&SF(r)===3),.05,r=>r.w),'#c9b48e',-4,TX.verge);rm(ribbon(carR.filter(r=>!cobR(r)&&SF(r)!==2&&SF(r)!==3),.05,r=>r.w),'#ffffff',-4,TX.asph);
  /* bordillos y pasos de cebra */
  {const pos=[],nor=[];const Q=(x0,z0,x1,z1,x2,z2,x3,z3,y)=>{for(const[a,b,c]of[[[x0,z0],[x1,z1],[x2,z2]],[[x0,z0],[x2,z2],[x3,z3]]]){let A=a,B=b,C=c;if((B[1]-A[1])*(C[0]-A[0])-(B[0]-A[0])*(C[1]-A[1])<0){const t=B;B=C;C=t}pos.push(A[0],y,A[1],B[0],y,B[1],C[0],y,C[1]);nor.push(0,1,0,0,1,0,0,1,0)}};
-  for(const r of carRc){if(r.k>2)continue;const hw=r.w/2*S;for(let i=0;i<r.p.length-1;i++){const ax=r.p[i][0]*S,az=r.p[i][1]*S,bx=r.p[i+1][0]*S,bz=r.p[i+1][1]*S,L=Math.hypot(bx-ax,bz-az)||1,nx=-(bz-az)/L,nz=(bx-ax)/L;
+  for(const r of carRc.concat(carRv)){if(r.k>2)continue;const hw=r.w/2*S;for(let i=0;i<r.p.length-1;i++){const ax=r.p[i][0]*S,az=r.p[i][1]*S,bx=r.p[i+1][0]*S,bz=r.p[i+1][1]*S,L=Math.hypot(bx-ax,bz-az)||1,nx=-(bz-az)/L,nz=(bx-ax)/L;
    for(const sd of[1,-1]){const o1=hw*sd,o2=(hw+.3)*sd;Q(ax+nx*o1,az+nz*o1,bx+nx*o1,bz+nz*o1,bx+nx*o2,bz+nz*o2,ax+nx*o2,az+nz*o2,.055)}}}
   rm(geom(pos,nor),'#8d877b',-5)}
  {const pos=[],nor=[];const Q=(pts,y)=>{const[a,b,c,d]=pts;for(const[A0,B0,C0]of[[a,b,c],[a,c,d]]){let A=A0,B=B0,C=C0;if((B[1]-A[1])*(C[0]-A[0])-(B[0]-A[0])*(C[1]-A[1])<0){const t=B;B=C;C=t}pos.push(A[0],y,A[1],B[0],y,B[1],C[0],y,C[1]);nor.push(0,1,0,0,1,0,0,1,0)}};
@@ -522,7 +522,7 @@ function buildScene(){
  for(const b of BLD)if(b.part){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,a=BG.get(gk(cx,cy));if(a)for(const o of a)if(o.hid&&inPoly(cx,cy,o.p)){b.base=Math.min(b.base,o.base);break}}
  for(const b of BLD){if(b.mono)CP.push(b);if(b.hid)continue;BASEH=b.base||0;{const ch=getChunk((b.x0+b.x1)/2,(b.y0+b.y1)/2);BUF=ch.BUF;RB=ch.RB;FB=ch.FB}const p=b.p,n=p.length,h=b.h,R=srng((b.x0*7+b.y0*13)|0||1),rr=()=>R();let ar=0;for(let i=0;i<n;i++){const a=p[i],q=p[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}
   const bx=(b.x0+b.x1)/2,by=(b.y0+b.y1)/2,old=inWalls(bx,by),city=inCity(b.x0,b.y0),K=b.kind,arr=city&&!old&&WALLB&&bx>WALLB[0]-2200&&bx<WALLB[2]+2200&&by>WALLB[1]-2200&&by<WALLB[3]+2200;let st,q=rr();
-  if(K==='cat'||K==='ch'||K==='h'||b.part)st=3;else if(K==='i')st=6;else if(K==='fa')st=q<.65?5:6;
+  if(K==='cat'||K==='ch'||K==='h'||b.part)st=3;else if(K==='i')st=6;else if(K==='pb'&&!city)st=q<.55?4:q<.85?1:2;else if(K==='fa')st=q<.65?5:6;
   else if(!city)st=q<.5?5:q<.92?1:4;else if(old)st=q<.4?0:1;else if(arr)st=h>=13?(q<.35?2:q<.7?4:1):(q<.55?1:q<.75?0:q<.9?4:5);
   else if(K==='hs')st=q<.5?1:q<.85?4:5;else if(K==='pb')st=q<.5?4:q<.8?2:1;else if(h>=13)st=q<.42?2:q<.84?4:1;else st=q<.45?1:q<.75?4:q<.9?2:5;
   c1.set(st===1?(city?STUC[rr()*STUC.length|0]:['#f6f3ec','#f1ece2','#efe6d2','#f3e6c8'][rr()*4|0]):TINT[rr()*TINT.length|0]);
@@ -1146,6 +1146,10 @@ function makePicks(){const r=srng(99),cand=ROADS.filter(q=>q.k!==3&&q.k!==5),seq
 
 /* ===================== TALLERES DE PINTURA ===================== */
 const PAINT=[];
+function makeEscuela(){const EP=D.mask&&D.mask.esc?pairs(D.mask.esc):null;if(!EP)return;const spots=[];
+ for(const r of ROADS){if(!r.car||r.k<2)continue;for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],L=dist(a[0],a[1],b[0],b[1]);if(L<70)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(!inPoly(mx,my,EP))continue;
+  const an=Math.atan2(b[1]-a[1],b[0]-a[0]),o=r.w/2+9,x=mx-Math.sin(an)*o,y=my+Math.cos(an)*o;if(hit(x,y,10)||spots.some(q=>dist(q[0],q[1],x,y)<160))continue;spots.push([x,y,an])}}
+ spots.slice(0,10).forEach(([x,y,a])=>{const c=mkCar(x,y,a,{cop:true,col:'#f2f2f2'});c.keep=1;cars.push(c)})}
 function makeShops(){const r=srng(7),cand=ROADS.filter(q=>q.k<=1&&q.w>=90);
  for(let k=0;k<4000&&PAINT.length<4;k++){const q=cand[Math.floor(r()*cand.length)],i=Math.floor(r()*(q.p.length-1)),a=q.p[i],b=q.p[i+1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,d=dist(x,y,WCX,WCY);
   if(d<1800||d>7000||hit(x,y,10)||PAINT.some(o=>dist(o.x,o.y,x,y)<3200)||(SHOP&&dist(SHOP.x,SHOP.y,x,y)<500))continue;
@@ -1493,7 +1497,7 @@ function drawFull(){const w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelR
  if(WP){fx2.fillStyle='#c45cff';fx2.beginPath();fx2.moveTo(WP[0],WP[1]);fx2.lineTo(WP[0]-9/g.sc,WP[1]-22/g.sc);fx2.lineTo(WP[0]+9/g.sc,WP[1]-22/g.sc);fx2.closePath();fx2.fill();fx2.stroke()}
  const s=P.car||P;fx2.translate(s.x,s.y);fx2.rotate(P.a);fx2.fillStyle='#fff';fx2.strokeStyle='#000';fx2.lineWidth=2/g.sc;fx2.beginPath();fx2.moveTo(14/g.sc,0);fx2.lineTo(-9/g.sc,-9/g.sc);fx2.lineTo(-4/g.sc,0);fx2.lineTo(-9/g.sc,9/g.sc);fx2.closePath();fx2.fill();fx2.stroke();fx2.restore();
  $('fmw').style.display=WP?'':'none'}
-function openMap(){if(!started||over||dlg)return;mapOpen=true;const s=P.car||P;fmZ=2.5*W/32514;fmCx=s.x;fmCy=s.y;fmClamp();$('fmap').style.display='block';routeT=-9;updGps();drawFull()}
+function openMap(){if(!started||over)return;mapOpen=true;const s=P.car||P;fmZ=2.5*W/32514;fmCx=s.x;fmCy=s.y;fmClamp();$('fmap').style.display='block';routeT=-9;updGps();drawFull()}
 function closeMap(){mapOpen=false;$('fmap').style.display='none'}
 mini.addEventListener('pointerdown',e=>{e.stopPropagation();openMap()});
 $('fmx').addEventListener('click',e=>{e.stopPropagation();closeMap()});$('fmw').addEventListener('click',e=>{e.stopPropagation();WP=null;routeT=-9;updGps();drawFull()});
@@ -1552,7 +1556,7 @@ async function boot(hd){
  $('play').disabled=true;$('play').textContent='Cargando Ávila…';
  let d;try{d=await getData()}catch(e){$('err').textContent='No se ha podido cargar el mapa de Ávila. Recarga la página.';$('err').style.display='block';return}
  $('play').textContent='Construyendo la ciudad…';await new Promise(r=>setTimeout(r,30));
- buildWorld(d);buildScene();makeYemas();makeStory();makePicks();makeShops();terrainPass(new Set([skyM,clouds,rainL,hills,beam,ring,giver,...YEM.map(q=>q.m),...PICK.map(q=>q.m),...FLY.map(f=>f.m)].filter(Boolean)));{const s=STORY.find(q=>q.id==='arrabal');ARR=s.steps[0].p}
+ buildWorld(d);buildScene();makeYemas();makeStory();makePicks();makeShops();makeEscuela();terrainPass(new Set([skyM,clouds,rainL,hills,beam,ring,giver,...YEM.map(q=>q.m),...PICK.map(q=>q.m),...FLY.map(f=>f.m)].filter(Boolean)));{const s=STORY.find(q=>q.id==='arrabal');ARR=s.steps[0].p}
  pm=pedMesh('#f2a93b','#e7b48c','#1c120c',true);hand=new THREE.Group();hand.position.set(.6,1.42,.255);for(let i=0;i<7;i++)hand.add(i?wModel(i):new THREE.Group());pm.add(hand);
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  $('play').textContent='Buscando tu partida…';const cloud=await Promise.race([cloudP,new Promise(r=>setTimeout(()=>r(null),5000))]);
