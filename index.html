@@ -1205,7 +1205,7 @@ const rbeamM=new THREE.MeshBasicMaterial({color:0xc04dff,transparent:true,opacit
 function fmtT(t){t=Math.max(0,t);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function initRetos(){const p=D.poi||{},g=n=>{const q=(D.gates||[]).find(q=>q[0]===n);return q?[q[1],q[2]]:null};
  const defs=[['Vuelta a la Muralla',[g('Puerta del Alcázar'),g('Puerta del Rastro'),g('Puerta del Puente'),g('Puerta del Carmen'),g('Puerta de San Vicente'),g('Puerta del Alcázar')],400],
-  ['Sprint a Fuentes Claras',[p.estacion,[13344,42018],[8459,26329]],450],
+  ['Sprint a Fuentes Claras',[p.estacion,[13344+(D.mask.dx||0),42018],[8459+(D.mask.dx||0),26329]],450],
   ['Carrera a Tornadizos',[p.hospital,p.tornadizos],600],
   ['Rally de los pueblos',[p.vicolozano,p.brieva,p.berrocalejo],700],
   ['A la Escuela de Policía',[p.mgrande,p.escuela],500],
@@ -1403,7 +1403,7 @@ function updMis(dt){
  if(st.heat&&wanted===0&&M.el>1)nextStep()}
 
 const KEY='avila-sin-ley-real';
-function snap(){const s=P.car||P;return{money:P.money,SI,gun:P.gun,got:[...got],ws:P.ws.map(v=>v===Infinity?0:v),w:P.w,x:Math.round(s.x),y:Math.round(s.y),day:Math.round(day*1000)/1000,ts:Date.now(),v:5}}
+function snap(){const s=P.car||P;return{money:P.money,SI,gun:P.gun,got:[...got],ws:P.ws.map(v=>v===Infinity?0:v),w:P.w,x:Math.round(s.x),y:Math.round(s.y),day:Math.round(day*1000)/1000,ts:Date.now(),v:6}}
 /* guardado en la nube (privado de cada jugador) + copia en el navegador */
 let CDOC=null,cBusy=false,cPend=null,cLast=0,cSig='';
 async function cloudInit(){try{const c=window.claude;if(!c||!c.use)return null;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return null;const id=await user.id();if(!id)return null;
@@ -1630,7 +1630,7 @@ async function boot(hd){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  $('play').textContent='Buscando tu partida…';const cloud=await Promise.race([cloudP,new Promise(r=>setTimeout(()=>r(null),5000))]);
  if(cloud&&typeof cloud.SI==='number'&&(!saved||!(saved.ts>cloud.ts)))saved=cloud;
- const src=hd&&typeof hd.SI==='number'?hd:saved;if(src&&typeof src.y==='number'&&!src.v){src.y+=41465;src.v=2}if(src&&src.v===2){if(typeof src.SI==='number'&&src.SI>=6)src.SI+=2;src.v=3}if(src&&src.v===3){if(typeof src.SI==='number'&&src.SI>=8)src.SI+=1;src.v=4}if(src&&src.v===4){if(typeof src.SI==='number'&&src.SI>=9)src.SI+=1;src.v=5}load(src);if(src&&typeof src.x==='number'&&src.x>0&&src.x<W&&src.y>0&&src.y<H){RESUME=snapWalk(src.x,src.y);if(typeof src.day==='number')day=src.day}
+ const src=hd&&typeof hd.SI==='number'?hd:saved;if(src&&typeof src.y==='number'&&!src.v){src.y+=41465;src.v=2}if(src&&src.v===2){if(typeof src.SI==='number'&&src.SI>=6)src.SI+=2;src.v=3}if(src&&src.v===3){if(typeof src.SI==='number'&&src.SI>=8)src.SI+=1;src.v=4}if(src&&src.v===4){if(typeof src.SI==='number'&&src.SI>=9)src.SI+=1;src.v=5}if(src&&src.v===5){if(typeof src.x==='number')src.x+=(D.mask&&D.mask.dx)||0;src.v=6}load(src);if(src&&typeof src.x==='number'&&src.x>0&&src.x<W&&src.y>0&&src.y<H){RESUME=snapWalk(src.x,src.y);if(typeof src.day==='number')day=src.day}
  got.forEach(i=>{if(YEM[i])YEM[i].m.visible=false});wSel();
  P.x=SPAWN[0];P.y=SPAWN[1];if(RESUME){P.x=RESUME[0];P.y=RESUME[1]}
  {const n=nearestRoad(P.x,P.y,r=>r.k<=2,3000,40);if(n){const a=n.r.p[n.i],b=n.r.p[n.i+1],an=Math.atan2(b[1]-a[1],b[0]-a[0]);let cx=n.x,cy=n.y;
