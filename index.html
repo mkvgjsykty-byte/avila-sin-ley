@@ -1121,28 +1121,34 @@ function provChunk(ci,cj){const x0=ci*PCK,y0=cj*PCK,TS=PIDX.TS,t=PT.get(Math.flo
    const m=new THREE.Mesh(geo,tileMat(t));m.receiveShadow=true;g.add(m)}}
  /* carreteras con su perfil, arcén, líneas pintadas y guardarraíles */
  const RS=t.roads.filter(r=>{const m=r.p[r.p.length>>1];return m[0]>=x0&&m[0]<x1&&m[1]>=y0&&m[1]<y1});
- const LP=[],HP=[],TSG=[],PO=(POI||[]).filter(q=>q[1]>=x0&&q[1]<x0+PCK&&q[2]>=y0&&q[2]<y0+PCK).map(q=>({q,d:POIR[q[3]]||0,b:null})),TWN=(PIDX.towns||[]).filter(t=>t[1]>x0-3000&&t[1]<x0+PCK+3000&&t[2]>y0-3000&&t[2]<y0+PCK+3000).map(t=>{const o=[t[0],t[1],t[2],t[3],Math.min(2600,1200+Math.sqrt(t[3]||0)*15)];return o});const A={a:[[],[]],d:[[],[]],v:[[],[]],l:[[],[]],gr:[[],[]],j:[[],[]],cv:[[],[]],rk:[[],[]],lp:[[],[]]};
+ const LP=[],HP=[],BLR=[],TSG=[],PO=(POI||[]).filter(q=>q[1]>=x0&&q[1]<x0+PCK&&q[2]>=y0&&q[2]<y0+PCK).map(q=>({q,d:POIR[q[3]]||0,b:null})),TWN=(PIDX.towns||[]).filter(t=>t[1]>x0-3000&&t[1]<x0+PCK+3000&&t[2]>y0-3000&&t[2]<y0+PCK+3000).map(t=>{const o=[t[0],t[1],t[2],t[3],Math.min(2600,1200+Math.sqrt(t[3]||0)*15)];return o});const A={pw:[[],[]],a:[[],[]],d:[[],[]],v:[[],[]],l:[[],[]],gr:[[],[]],j:[[],[]],cv:[[],[]],rk:[[],[]],lp:[[],[]]};
  const quad=(T,ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,u0,v0,u1,v1)=>{const P=T[0],U=T[1];P.push(ax,ay,az,bx,by,bz,cx,cy,cz,ax,ay,az,cx,cy,cz,dx,dy,dz);U.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1)};
  for(const r of RS){const q=[];for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],L=dist(a[0],a[1],b[0],b[1]),m=Math.max(1,Math.ceil(L/60));for(let k=0;k<m;k++)q.push([a[0]+(b[0]-a[0])*k/m,a[1]+(b[1]-a[1])*k/m])}q.push(r.p[r.p.length-1]);
   const hw=r.w/2,dirt=r.sf===3,big=r.k<=1&&!dirt,T=dirt?A.d:A.a,nn=[],hh=[];
   for(let i=0;i<q.length;i++){const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],L=dist(a[0],a[1],b[0],b[1])||1;nn.push([-(b[1]-a[1])/L,(b[0]-a[0])/L]);hh.push(gHp(q[i][0],q[i][1]))}
   const wc=q.map((_,i)=>{const a=q[Math.max(0,i-5)],b=q[i],c=q[Math.min(q.length-1,i+5)];if(a===b||b===c)return 0;return angD(Math.atan2(c[1]-b[1],c[0]-b[0]),Math.atan2(b[1]-a[1],b[0]-a[0]))});
+  const wd=wc.map(v=>big?hw*(1+Math.min(.5,Math.max(0,Math.abs(v)-.3)*.55)):hw),mtn=(i,ac)=>big&&hh[i]+1128.8>850&&((Math.floor(ac/2500)+(r.n|0))&1)===0;
   let acc=0;for(let i=0;i<q.length-1;i++){const p0=q[i],p1=q[i+1],n0=nn[i],n1=nn[i+1],h0=hh[i]+.07,h1=hh[i+1]+.07,L=dist(p0[0],p0[1],p1[0],p1[1]);
    const E=(p,nv,o,h)=>[(p[0]+nv[0]*o)*S,h,(p[1]+nv[1]*o)*S];
-   const a1=E(p0,n0,hw,h0),a2=E(p0,n0,-hw,h0),b1=E(p1,n1,hw,h1),b2=E(p1,n1,-hw,h1);
+   const w0=wd[i],w1=wd[i+1],a1=E(p0,n0,w0,h0),a2=E(p0,n0,-w0,h0),b1=E(p1,n1,w1,h1),b2=E(p1,n1,-w1,h1);
    if(dirt)quad(T,...a2,...b2,...b1,...a1,a2[0]/4,a2[2]/4,b1[0]/4,b1[2]/4);else quad(T,...a2,...b2,...b1,...a1,acc*S/16,0,(acc+L)*S/16,1);
-   if(big){const sw=hw+22;for(const s of[1,-1]){const o1=E(p0,n0,s*hw,h0-.02),o2=E(p0,n0,s*sw,h0-.25),o3=E(p1,n1,s*sw,h1-.25),o4=E(p1,n1,s*hw,h1-.02);quad(A.v,...o1,...o4,...o3,...o2,0,acc*S/4,1,(acc+L)*S/4)}
-    for(const s of[1,-1]){const e=hw-4,f=hw-5.5;quad(A.l,...E(p0,n0,s*f,h0+.02),...E(p1,n1,s*f,h1+.02),...E(p1,n1,s*e,h1+.02),...E(p0,n0,s*e,h0+.02),0,0,1,1)}
+   if(big){for(const s of[1,-1]){const o1=E(p0,n0,s*w0,h0-.02),o2=E(p0,n0,s*(w0+22),h0-.25),o3=E(p1,n1,s*(w1+22),h1-.25),o4=E(p1,n1,s*w1,h1-.02);quad(A.v,...o1,...o4,...o3,...o2,0,acc*S/4,1,(acc+L)*S/4)}
+    for(const s of[1,-1]){quad(A.l,...E(p0,n0,s*(w0-5.5),h0+.02),...E(p1,n1,s*(w1-5.5),h1+.02),...E(p1,n1,s*(w1-4),h1+.02),...E(p0,n0,s*(w0-4),h0+.02),0,0,1,1)}
     if(!r.ow&&Math.abs(wc[i])>.22){quad(A.l,...E(p0,n0,-.7,h0+.02),...E(p1,n1,-.7,h1+.02),...E(p1,n1,.7,h1+.02),...E(p0,n0,.7,h0+.02),0,0,1,1)}
     else if(!r.ow){const d0=Math.floor(acc/90),d1=Math.floor((acc+L)/90);for(let dd=d0;dd<=d1;dd++){const s0=Math.max(acc,dd*90),s1=Math.min(acc+L,dd*90+45);if(s1<=s0)continue;const u0=(s0-acc)/L,u1=(s1-acc)/L,pa=[p0[0]+(p1[0]-p0[0])*u0,p0[1]+(p1[1]-p0[1])*u0],pb=[p0[0]+(p1[0]-p0[0])*u1,p0[1]+(p1[1]-p0[1])*u1],ha=h0+(h1-h0)*u0+.02,hb=h0+(h1-h0)*u1+.02;
       quad(A.l,...E(pa,n0,-.7,ha),...E(pb,n1,-.7,hb),...E(pb,n1,.7,hb),...E(pa,n0,.7,ha),0,0,1,1)}}
     /* guardarraíl donde hay terraplén o curva cerrada */
     const a0=i>0?Math.atan2(q[i][1]-q[i-1][1],q[i][0]-q[i-1][0]):null,a1b=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),cv=a0==null?0:angD(a0,a1b);
     for(const s of[1,-1]){const sd=gHp(p0[0]+n0[0]*s*(hw+60),p0[1]+n0[1]*s*(hw+60)),drop=hh[i]-sd,outer=cv*s<0&&Math.abs(cv)>.09;
-     if(drop>1.6||outer){const o=s*(hw+14),r0=E(p0,n0,o,h0+.5),r1=E(p1,n1,o,h1+.5),t0=E(p0,n0,o,h0+.85),t1=E(p1,n1,o,h1+.85);quad(A.gr,...r0,...r1,...t1,...t0,0,0,1,1);
+     if((drop>1.6||outer)&&mtn(i,acc)){const o=s*(w0+12),o2=s*(w0+17),o3=s*(w1+12),o4=s*(w1+17),u0=acc*S/2.2,u1=(acc+L)*S/2.2;
+      quad(A.pw,...E(p0,n0,o,h0-.15),...E(p1,n1,o3,h1-.15),...E(p1,n1,o3,h1+.72),...E(p0,n0,o,h0+.72),u0,0,u1,.36);
+      quad(A.pw,...E(p0,n0,o,h0+.72),...E(p1,n1,o3,h1+.72),...E(p1,n1,o4,h1+.72),...E(p0,n0,o2,h0+.72),u0,.36,u1,.5);
+      quad(A.pw,...E(p0,n0,o2,h0+.72),...E(p1,n1,o4,h1+.72),...E(p1,n1,o4,h1-1),...E(p0,n0,o2,h0-1),u0,0,u1,.8)}
+     else if(drop>1.6||outer){const o=s*(w0+14),r0=E(p0,n0,o,h0+.5),r1=E(p1,n1,o,h1+.5),t0=E(p0,n0,o,h0+.85),t1=E(p1,n1,o,h1+.85);quad(A.gr,...r0,...r1,...t1,...t0,0,0,1,1);
       const pb=E(p0,n0,o,h0-.3),pt=E(p0,n0,o,h0+.85),w2=.06;quad(A.gr,pb[0]-w2,pb[1],pb[2],pb[0]+w2,pb[1],pb[2],pt[0]+w2,pt[1],pt[2],pt[0]-w2,pt[1],pt[2],0,0,1,1)}
      /* talud de roca donde la ladera sube junto a la carretera */
      const up=gHp(p0[0]+n0[0]*s*(hw+90),p0[1]+n0[1]*s*(hw+90))-hh[i];if(up>3.2&&!(drop>1.6||outer)){const u2=gHp(p1[0]+n1[0]*s*(hw+90),p1[1]+n1[1]*s*(hw+90))-hh[i+1];quad(A.rk,...E(p0,n0,s*(hw+24),h0-.1),...E(p1,n1,s*(hw+24),h1-.1),...E(p1,n1,s*(hw+95),hh[i+1]+Math.max(0,u2)+.05),...E(p0,n0,s*(hw+95),hh[i]+up+.05),0,acc*S/5,1.4,(acc+L)*S/5)}}
+    if(big&&hh[i]+1128.8>950&&Math.floor(acc/500)!==Math.floor((acc+L)/500))for(const s of[1,-1]){let f=Math.sin(p0[0]*12.9898+p0[1]*78.233+s*37.7)*43758.5453;f-=Math.floor(f);if(f>.8)continue;for(let m=0;m<(f<.3?3:1);m++){const o=s*(w0+45+f*260+m*25),x=p0[0]+n0[0]*o+m*18,y=p0[1]+n0[1]*o-m*12;BLR.push(x*S,gHp(x,y),y*S,(.5+f*f*5)/(1+m*.8),f*40+m)}}
     /* hitos de arista blancos en carreteras fuera de poblado */
     if(r.k<=1&&!dirt&&Math.floor(acc/500)!==Math.floor((acc+L)/500)&&!(BG&&(BG.get(gk(p0[0],p0[1]))||[]).length)){const ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);for(const s of[1,-1]){const b0=E(p0,n0,s*(hw+16),h0-.05);HP.push(b0[0],b0[1],b0[2],ang)}}
     /* cartel de entrada al pueblo */
@@ -1165,6 +1171,9 @@ function provChunk(ci,cj){const x0=ci*PCK,y0=cj*PCK,TS=PIDX.TS,t=PT.get(Math.flo
   const bd=new THREE.Mesh(PRV.tsG,m);bd.position.set(b0[0],b0[1]+2,b0[2]);bd.rotation.y=Math.atan2(Math.cos(fa),Math.sin(fa));const bk=new THREE.Mesh(PRV.tsG,PRV.tbM);bk.position.copy(bd.position);bk.rotation.y=bd.rotation.y+Math.PI;bk.translateZ(.07);bd.translateZ(.06);const po=new THREE.Mesh(PRV.tpG,PRV.tpM);po.position.set(b0[0],b0[1],b0[2]);g.add(bd,bk,po)}
  if(LP.length){if(!PRV.lampG){const pg=new THREE.CylinderGeometry(.06,.09,4.6,6);pg.translate(0,2.3,0);const ag=new THREE.BoxGeometry(1.1,.06,.06);ag.translate(.5,4.5,0);const hg=new THREE.BoxGeometry(.42,.18,.26);hg.translate(1.0,4.4,0);PRV.lampG=mergeG([[pg,'#2b2f33'],[ag,'#2b2f33'],[hg,'#3a3f44']]);PRV.lampG.userData.keep=1;PRV.lampM=LM({vertexColors:true,metalness:.5,roughness:.5})}
   const n=LP.length/4,im=new THREE.InstancedMesh(PRV.lampG,PRV.lampM,n),o=new THREE.Object3D();for(let k=0;k<n;k++){o.position.set(LP[k*4],LP[k*4+1],LP[k*4+2]);o.rotation.set(0,-LP[k*4+3],0);o.updateMatrix();im.setMatrixAt(k,o.matrix)}im.castShadow=GFX;g.add(im)}
+ if(A.pw[0].length){if(!PRV.mP){const[c,x]=cvs(256,128),r=srng(44);x.fillStyle='#6f6a62';x.fillRect(0,0,256,128);for(let y=0;y<128;y+=16){const of=(y/16)%2?20:0;for(let X=-of;X<256;X+=36+(r()*16|0)){const v=120+r()*55|0;x.fillStyle=`rgb(${v},${v-3},${v-9})`;x.fillRect(X+2,y+2,32+(r()*8|0),12)}}x.fillStyle='#d8d4cc';x.fillRect(0,92,256,36);for(let i=0;i<300;i++){x.fillStyle=`rgba(0,0,0,${r()*.12})`;x.fillRect(r()*256,r()*128,2,2)}const t=texOf(c);PRV.mP=LM({map:t,roughness:.95,side:THREE.DoubleSide})}mk(A.pw,PRV.mP);g.children[g.children.length-1].castShadow=GFX}
+ if(BLR.length){if(!PRV.blG){const b=new THREE.IcosahedronGeometry(1,1),p=b.attributes.position;for(let k=0;k<p.count;k++){const f=1+Math.sin(p.getX(k)*7.1+p.getZ(k)*3.3)*.18+Math.cos(p.getY(k)*5.7)*.12;p.setXYZ(k,p.getX(k)*f*1.2,p.getY(k)*f*.72,p.getZ(k)*f)}b.translate(0,.25,0);b.computeVertexNormals();b.userData.keep=1;PRV.blG=b;PRV.blM=LM({color:'#9a948a',roughness:.95,flatShading:true})}
+  const n=BLR.length/5,im=new THREE.InstancedMesh(PRV.blG,PRV.blM,n),o=new THREE.Object3D();for(let k=0;k<n;k++){const sc=BLR[k*5+3];o.position.set(BLR[k*5],BLR[k*5+1],BLR[k*5+2]);o.rotation.set(0,BLR[k*5+4],0);o.scale.set(sc,sc,sc);o.updateMatrix();im.setMatrixAt(k,o.matrix)}im.castShadow=GFX;im.receiveShadow=true;g.add(im)}
  mk(A.v,PRV.mV);mk(A.rk,PRV.mR);mk(A.j,PRV.mJ);mk(A.cv,PRV.mC);mk(A.a,PRV.mA,1);mk(A.d,PRV.mD,1);mk(A.l,PRV.mL,2);if(A.gr[0].length){mk(A.gr,PRV.mG);g.children[g.children.length-1].castShadow=GFX}
  /* casas de los pueblos */
  const BS=t.blds.filter(b=>{const mx=(b.x0+b.x1)/2,my=(b.y0+b.y1)/2;return mx>=x0&&mx<x1&&my>=y0&&my<y1});
