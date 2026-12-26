@@ -1061,7 +1061,11 @@ function provName(x,y){if(!PIDX)return null;let best=null,bd=1e18;for(const t of
 /* ---- carga de teselas ---- */
 /* teselas empaquetadas: prov/bI_J.bin = [longitud de cabecera][cabecera JSON][json gzip + png de cada tesela] */
 const BUN=new Map();/* en GitHub Pages parte del mapa vive en otra web (límite de 1 GB por web) */
-function bunUrl(bk){const X=PIDX.ext;if(X&&/github\.io$/.test(location.hostname)&&X.keys.includes(bk))return X.base+'b'+bk+'.bin';return 'prov/b'+bk+'.bin'}
+const WEB='https://mkvgjsykty-byte.github.io/avila-sin-ley/prov/';
+function bunUrl(bk){const X=PIDX.ext,gh=/github\.io$/.test(location.hostname),f='b'+bk+'.bin';
+ if(X&&X.keys.includes(bk)&&(gh||PIDX.loc))return X.base+f;
+ /* fuera de la web (p. ej. el artifact, con 256 MB) lo que no va incluido se pide a la web */
+ if(!gh&&PIDX.loc&&!PIDX.loc.includes(bk))return WEB+f;return 'prov/'+f}
 function bunGet(bk){let p=BUN.get(bk);if(!p){p=fetch(bunUrl(bk)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{const n=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));return{h,buf,o:4+n}});BUN.set(bk,p);p.catch(()=>BUN.delete(bk));if(BUN.size>8)BUN.delete(BUN.keys().next().value)}return p}
 async function gunz(u8){if(typeof DecompressionStream!=='undefined'){const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(st).text()}throw new Error('sin gzip')}
 function bunTile(k){const[i,j]=k.split('_').map(Number),B=PIDX.bun,bk=Math.floor(i/B)+'_'+Math.floor(j/B);return bunGet(bk).then(async b=>{const e=b.h[k];if(!e)throw 0;const d=JSON.parse(await gunz(new Uint8Array(b.buf,b.o+e[0],e[1])));
