@@ -1028,11 +1028,12 @@ function terrainPass(skip){if(!DEM)return;scene.updateMatrixWorld(true);const bx
   else if(o.isSprite)c.copy(o.position);else{bx.setFromObject(o);if(bx.isEmpty())continue;bx.getCenter(c)}
   o.position.y+=gH(c.x/S,c.z/S)}}
 /* ===================== PROVINCIA DE ÁVILA: teselas de 10 km que se cargan mientras conduces ===================== */
-let provK=0,PIDX=null,PFAR=null,PB=null,PMAP=null,PMI=null,PRV=null;const PT=new Map(),PCH=new Map();
+let provK=0,PIDX=null,PFAR=null,PFARm=null,PB=null,PMAP=null,PMI=null,PRV=null;const PT=new Map(),PCH=new Map();
 const PCOL={1:[70,92,50],2:[118,122,74],3:[156,160,100],4:[196,178,116],5:[150,150,162],6:[172,160,136],7:[84,124,146]};
 function provSetup(){const f=PIDX.far,dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
  const a=new Uint16Array(dec(f.d).buffer),h=new Float32Array(a.length);for(let i=0;i<a.length;i++)h[i]=a[i]/10-1000;
  PFAR={x0:f.x0,y0:f.y0,st:f.st,nx:f.nx,ny:f.ny,h,c:f.c?dec(f.c):null};PIDX.set=new Set(PIDX.tiles);
+ /* malla lejana más ligera si la región es grande */const lim=lowEnd?90000:150000;if(f.nx*f.ny>lim){const k=Math.ceil(Math.sqrt(f.nx*f.ny/lim)),nx=Math.floor((f.nx-1)/k)+1,ny=Math.floor((f.ny-1)/k)+1,h2=new Float32Array(nx*ny),c2=PFAR.c?new Uint8Array(nx*ny):null;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){h2[j*nx+i]=h[j*k*f.nx+i*k];if(c2)c2[j*nx+i]=PFAR.c[j*k*f.nx+i*k]}PFARm={x0:f.x0,y0:f.y0,st:f.st*k,nx,ny,h:h2,c:c2}}
  PB=[PIDX.I0*PIDX.TS,PIDX.J0*PIDX.TS,(PIDX.I1+1)*PIDX.TS,(PIDX.J1+1)*PIDX.TS]}
 function triS(h,nx,fx,fy){const i=fx|0,j=fy|0,u=fx-i,v=fy-j,o=j*nx+i,h00=h[o],h10=h[o+1],h01=h[o+nx],h11=h[o+nx+1];return u>=v?h00+u*(h10-h00)+v*(h11-h10):h00+v*(h01-h00)+u*(h11-h01)}
 function gHp(x,y){const TS=PIDX.TS,i=Math.floor(x/TS),j=Math.floor(y/TS),t=PT.get(i+'_'+j);
@@ -1180,7 +1181,7 @@ function provChunk(ci,cj){const x0=ci*PCK,y0=cj*PCK,TS=PIDX.TS,t=PT.get(Math.flo
  g.userData.noTerr=1;scene.add(g);t.nch++;return{g,t,ci,cj}}
 function provDrop(c){scene.remove(c.g);c.g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep&&!(PRV.tg&&(o.geometry===PRV.tg.pine||o.geometry===PRV.tg.oak||o.geometry===PRV.tg.bush)))o.geometry.dispose()});c.t.nch--;if(c.t.nch<=0&&c.t.mat){c.t.mat.map.dispose();c.t.mat.dispose();c.t.mat=null}}
 /* ---- panorama lejano: el relieve real de toda la provincia proyectado al fondo ---- */
-function provFar(){const F=PFAR,nx=F.nx,ny=F.ny,pos=new Float32Array(nx*ny*3),col=new Float32Array(nx*ny*3),base=new Float32Array(nx*ny*3),idx=[];
+function provFar(){const F=PFARm||PFAR,nx=F.nx,ny=F.ny,pos=new Float32Array(nx*ny*3),col=new Float32Array(nx*ny*3),base=new Float32Array(nx*ny*3),idx=[];
  const Ld=new THREE.Vector3(-.5,.75,-.35).normalize();
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i,h=F.h[o],hx=(F.h[j*nx+Math.min(nx-1,i+1)]-F.h[j*nx+Math.max(0,i-1)])/(2*F.st*S),hz=(F.h[Math.min(ny-1,j+1)*nx+i]-F.h[Math.max(0,j-1)*nx+i])/(2*F.st*S),l=Math.hypot(hx,1,hz),sh=clamp((-hx*Ld.x+Ld.y-hz*Ld.z)/l,0,1);
   const k=F.c?F.c[o]:3,c=PCOL[k]||PCOL[3],alt=h+1128.8,snow=alt>2150?clamp((alt-2150)/250,0,1)*.8:0,f=(.5+.7*sh)/255;
@@ -1189,7 +1190,7 @@ function provFar(){const F=PFAR,nx=F.nx,ny=F.ny,pos=new Float32Array(nx*ny*3),co
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));m.frustumCulled=false;m.userData.noTerr=1;m.renderOrder=-50;scene.add(m);PRV.far={m,base,pos,col,lx:1e9,lz:1e9,ly:1e9,lt:-9}}
 function provFarUpd(force){const P2=PRV.far;if(!P2)return;const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;if(!force&&Math.abs(cx-P2.lx)+Math.abs(cz-P2.lz)+Math.abs(cy-P2.ly)<25&&T-P2.lt<2)return;P2.lx=cx;P2.lz=cz;P2.ly=cy;P2.lt=T;
- const F=PFAR,nx=F.nx,ny=F.ny,pos=P2.pos,col=P2.col,base=P2.base,fc=scene.fog.color,fn=scene.fog.near,ff=scene.fog.far,dk=Math.min(1,(fc.r+fc.g+fc.b)/1.6),RN=2900;
+ const F=PFARm||PFAR,nx=F.nx,ny=F.ny,pos=P2.pos,col=P2.col,base=P2.base,fc=scene.fog.color,fn=scene.fog.near,ff=scene.fog.far,dk=Math.min(1,(fc.r+fc.g+fc.b)/1.6),RN=2900;
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i,wx=(F.x0+i*F.st)*S,wz=(F.y0+j*F.st)*S;let h=F.h[o];const dx=wx-cx,dz=wz-cz,d=Math.hypot(dx,dz)||1;
   const pxw=wx/S,pyw=wz/S;if(d<RN+400){const ck=Math.floor(pxw/PCK)+'_'+Math.floor(pyw/PCK);if(inDet(pxw,pyw)||PCH.has(ck))h-=160}
   const dh=h-cy,s=d<RN?1:(RN+260*(1-Math.exp(-(d-RN)/15000)))/d;pos[o*3]=cx+dx*s;pos[o*3+1]=cy+dh*s;pos[o*3+2]=cz+dz*s;
@@ -1289,6 +1290,32 @@ function provTraffic(dt){ptT-=dt;if(ptT>0||!PIDX||!started||inDet(P.x,P.y))retur
   if(!r.prov||!r.car||r.k>2||(r.k===2&&Math.random()<.7)||i>=r.p.length-1)continue;const a=r.p[i],b=r.p[i+1],L=dist(a[0],a[1],b[0],b[1]);if(L<5)continue;
   const dir=r.ow?1:Math.random()<.5?1:-1,s={r,i,t:L*Math.random(),dir,max:ptMax(r)};const[x,y,ang]=ptPos(s);if(cars.some(c=>dist(c.x,c.y,x,y)<300))continue;
   const rt=Math.random(),type=rt<.12?'van':rt<.2?'pickup':rt<.26?'moto':null;const c=mkCar(x,y,ang,{type,pt:s,col:pick(COLS)});c.v=s.max*.8;cars.push(c);return}}
+
+/* ===================== MONUMENTOS: ACUEDUCTO DE SEGOVIA (trazado de OpenStreetMap) ===================== */
+const AQP=[540148,-270277,539319,-271370,539252,-271420,538752,-271786,537518,-272313,534878,-272534,533816,-274222,533482,-274804,533473,-274817,533246,-275162,532842,-275005,532820,-275033];
+let AQM=null;
+function aqTex(){const[c,x]=cvs(256,256),r=srng(41);x.fillStyle='#a39782';x.fillRect(0,0,256,256);for(let y=0;y<256;y+=32){const off=(y/32)%2?24:0;for(let X=-off;X<256;X+=48+((r()*3)|0)*8){const v=r()*36-18|0;x.fillStyle=`rgb(${168+v},${156+v},${134+v})`;x.fillRect(X+2,y+2,44,28);x.fillStyle='rgba(255,255,255,.07)';x.fillRect(X+2,y+2,44,4);x.fillStyle='rgba(0,0,0,.12)';x.fillRect(X+2,y+26,44,4)}}
+ for(let i=0;i<500;i++){x.fillStyle=`rgba(${r()<.5?40:230},${r()<.5?40:220},${r()<.5?30:200},.12)`;x.fillRect(r()*256,r()*256,1+r()*3,1+r()*2)}const t=texOf(c);t.repeat.set(.42,.42);return t}
+function aqBuild(){if(AQM||!PIDX)return;const p=pairs(AQP),mid=p[5];if(dist(P.x,P.y,mid[0],mid[1])>60000)return;const t=PT.get(Math.floor(mid[0]/PIDX.TS)+'_'+Math.floor(mid[1]/PIDX.TS));if(!t||t.st!==2)return;
+ /* remuestreo cada 0,5 m */const R=[];let U=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],L=dist(a[0],a[1],b[0],b[1])*S,n=Math.max(1,Math.ceil(L/.5));for(let k=0;k<n;k++){const f=k/n;R.push({x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,u:U+L*f})}U+=L}R.push({x:p[p.length-1][0],y:p[p.length-1][1],u:U});
+ for(let i=0;i<R.length;i++){const a=R[Math.max(0,i-4)],b=R[Math.min(R.length-1,i+4)],L=dist(a.x,a.y,b.x,b.y)||1;R[i].nx=-(b.y-a.y)/L;R[i].ny=(b.x-a.x)/L;R[i].g=gH(R[i].x,R[i].y)}
+ const g0=Math.max(...R.slice(0,30).map(q=>q.g)),g1=Math.max(...R.slice(-30).map(q=>q.g)),top=u=>g0+(g1-g0)*u/U+1.2,at=u=>R[Math.min(R.length-1,Math.max(0,Math.round(u/.5)))];
+ const PIT=5.1,OW=3.0,piers=[],parts=[];
+ const arch=(sh,u,y0,y1)=>{const r=OW/2,h=new THREE.Path();h.moveTo(u-r,y0);h.lineTo(u+r,y0);h.lineTo(u+r,y1-r);h.absarc(u,y1-r,r,0,Math.PI,false);h.lineTo(u-r,y0);sh.holes.push(h)};
+ for(let u0=0;u0<U-.01;u0+=PIT){const u1=Math.min(U,u0+PIT),uc=(u0+u1)/2,sh=new THREE.Shape();let gmin=1e9;
+  sh.moveTo(u0,at(u0).g-2);for(let u=u0+1;u<u1;u+=1){sh.lineTo(u,at(u).g-2);gmin=Math.min(gmin,at(u).g)}sh.lineTo(u1,at(u1).g-2);sh.lineTo(u1,top(u1));sh.lineTo(u0,top(u0));sh.lineTo(u0,at(u0).g-2);
+  const H=top(uc)-at(uc).g;
+  if(u1-u0>PIT-.1&&H>=4.2){const gl=Math.max(at(uc-OW/2).g,at(uc+OW/2).g,at(uc).g)+.05;if(H<15)arch(sh,uc,gl,top(uc)-2.2);else{const m=top(uc)-10.5;arch(sh,uc,gl,m);arch(sh,uc,m+1.1,top(uc)-2.4)}piers.push(u0)}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:2.6,bevelEnabled:false,curveSegments:5}).toNonIndexed();parts.push(g)}
+ let n=0;for(const g of parts)n+=g.attributes.position.count;const PA=new Float32Array(n*3),UA=new Float32Array(n*2);let o=0;
+ for(const g of parts){const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const u=p.getX(i),y=p.getY(i),z=p.getZ(i)-1.3,q=at(u);PA[(o+i)*3]=q.x*S+q.nx*z;PA[(o+i)*3+1]=y;PA[(o+i)*3+2]=q.y*S+q.ny*z;UA[(o+i)*2]=uv.getX(i);UA[(o+i)*2+1]=uv.getY(i)}o+=p.count;g.dispose()}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(PA,3));geo.setAttribute('uv',new THREE.BufferAttribute(UA,2));
+ geo.computeVertexNormals();AQM=new THREE.Mesh(geo,LM({map:aqTex(),roughness:.92,envMapIntensity:.25,side:THREE.DoubleSide}));AQM.castShadow=AQM.receiveShadow=true;scene.add(AQM);
+ /* los pilares chocan */for(const u of piers){const q=at(u);if(top(u)-q.g<4.2)continue;const tx=-q.ny,ty=q.nx,hw=10,hd=14,pp=[[q.x-tx*hw-q.nx*hd,q.y-ty*hw-q.ny*hd],[q.x+tx*hw-q.nx*hd,q.y+ty*hw-q.ny*hd],[q.x+tx*hw+q.nx*hd,q.y+ty*hw+q.ny*hd],[q.x-tx*hw+q.nx*hd,q.y-ty*hw+q.ny*hd]];
+  const xs=pp.map(a=>a[0]),ys=pp.map(a=>a[1]),b={h:top(u)-q.g,kind:'aq',p:pp,x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys),mh:0,rs:0,rh:0};gput(BG,b.x0-30,b.y0-30,b.x1+30,b.y1+30,b)}
+ /* tramos bajos: muro macizo (también choca) */
+ for(let i=0;i<R.length-8;i+=8){const q=R[i],H=top(q.u)-q.g;if(H>=4.2||H<.3)continue;const q2=R[i+8],pp=[[q.x-q.nx*14,q.y-q.ny*14],[q2.x-q2.nx*14,q2.y-q2.ny*14],[q2.x+q2.nx*14,q2.y+q2.ny*14],[q.x+q.nx*14,q.y+q.ny*14]],xs=pp.map(a=>a[0]),ys=pp.map(a=>a[1]);const b={h:H,kind:'aq',p:pp,x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys),mh:0,rs:0,rh:0};gput(BG,b.x0-30,b.y0-30,b.x1+30,b.y1+30,b)}
+ CAMG=null}
 
 /* ===================== ESTADO ===================== */
 const COLS=['#c0392b','#2c6fbb','#e8e2d0','#2f2f33','#d9a62e','#5c8a4a','#8a3b6b','#9aa3ab','#e07b39','#1f7a7a','#f2f2f2'];
@@ -2086,7 +2113,8 @@ $('fmzi').addEventListener('click',e=>{e.stopPropagation();fmZ*=1.5;fmClamp();dr
 $('fmme').addEventListener('click',e=>{e.stopPropagation();const s=P.car||P;fmCx=s.x;fmCy=s.y;fmClamp();drawFull()});
 function fmTap(e){const g=fmGeo(),x=(e.clientX-g.ox)/g.sc,y=(e.clientY-g.oy)/g.sc,b=MB();if(x<b[0]||y<b[1]||x>b[2]||y>b[3])return;const n=nearestRoad(x,y,r=>r.car,3000,10);WP=n?[n.x,n.y]:[x,y];routeT=-9;updGps();drawFull();ping(880);toast('Destino marcado. Sigue la línea morada.',2)}
 let zoneT=0,zoneTxt='';
-function where(){if(PIDX&&!inDet(P.x,P.y)){const r=nearestRoad(P.x,P.y,r=>r.prov,600);const tn=provName(P.x,P.y);if(r&&r.d<200&&r.r.pn&&(!tn||r.r.k<=1))return r.r.pn+(tn?' · '+tn:'');return tn||'Provincia de Ávila'}for(const[n,x,y]of D.labels)if(dist(x,y,P.x,P.y)<350)return n;for(const g of GATES)if(g.n&&dist(g.x,g.y,P.x,P.y)<200)return g.n;
+function provRegion(x,y){for(const[n,f]of(PIDX.provs||[])){let ins=false;for(let i=0,j=f.length-2;i<f.length;j=i,i+=2){if((f[i+1]>y)!==(f[j+1]>y)&&x<(f[j]-f[i])*(y-f[i+1])/(f[j+1]-f[i+1])+f[i])ins=!ins}if(ins)return'Provincia de '+n}return PIDX.provs?'Castilla y León':'Provincia de Ávila'}
+function where(){if(PIDX&&!inDet(P.x,P.y)){const r=nearestRoad(P.x,P.y,r=>r.prov,600);const tn=provName(P.x,P.y);if(r&&r.d<200&&r.r.pn&&(!tn||r.r.k<=1))return r.r.pn+(tn?' · '+tn:'');return tn||provRegion(P.x,P.y)}for(const[n,x,y]of D.labels)if(dist(x,y,P.x,P.y)<350)return n;for(const g of GATES)if(g.n&&dist(g.x,g.y,P.x,P.y)<200)return g.n;
  const r=nearestRoad(P.x,P.y,r=>r.n>=0,400);if(r&&r.d<300)return D.names[r.r.n];if(!inCity(P.x,P.y)&&D.mask){const V=D.mask.vil,n=D.mask.viln||['Vicolozano','Berrocalejo de Aragona'];for(let i=0;i<V.length;i++)if(dist(V[i][0],V[i][1],P.x,P.y)<4500)return n[i];return 'Campo de Ávila'}return inWalls(P.x,P.y)?'Intramuros':'Ávila'}
 let hudT=0;
 function hud(){if(LIBRE){const ic=!!P.car;if(document.body.classList.contains('incar')!==ic){document.body.classList.toggle('incar',ic);$('bE').textContent=ic?'BAJAR':'SUBIR'}}
@@ -2109,7 +2137,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 addEventListener('resize',resize);resize();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- update(dt);syncCamera(dt);updRain(dt);if(waterTex){waterTex.offset.x=(T*.05)%1;waterTex.offset.y=(T*.02)%1}skyM.position.copy(camera.position);provUpd(dt);provTraffic(dt);if(hills)hills.position.set(camera.position.x,gH(P.x,P.y)-8,camera.position.z);for(const f of FLY){f.ph+=f.sp*dt;const x=f.cx+Math.cos(f.ph)*f.r,y=f.cy+Math.sin(f.ph)*f.r;f.m.position.set(x*S,f.h+Math.sin(f.ph*3)*2+gH(x,y),y*S);f.m.rotation.y=-(f.ph+(f.sp>0?Math.PI/2:-Math.PI/2));const fl=Math.sin(T*3+f.ph*5)*.35;f.m.userData.w[0].rotation.x=fl;f.m.userData.w[1].rotation.x=-fl}for(const fl of FLAGS){fl.rotation.y=Math.sin(T*2.1)*.25;fl.scale.x=.92+Math.sin(T*3.3)*.08}if(T-lodT>.6||lodT>T){lodT=T;const cx=camera.position.x,cz=camera.position.z;if(PKU)PKU(cx,cz);if(SCAT)SCAT(cx,cz);updDyn(cx,cz);for(const c of CHUNKM)c.o.visible=(c.x-cx)**2+(c.z-cz)**2<640*640;for(const p of peds)if(p.m)p.m.visible=((p.x*S-cx)**2+(p.y*S-cz)**2)<170*170;for(const c of cars)if(c.m&&c!==P.car)c.m.visible=((c.x*S-cx)**2+(c.y*S-cz)**2)<420*420}clouds.position.set(camera.position.x,gH(P.x,P.y),camera.position.z);shake*=1-5*dt;lighting();sync(dt);renderer.render(scene,camera);
+ update(dt);syncCamera(dt);updRain(dt);if(waterTex){waterTex.offset.x=(T*.05)%1;waterTex.offset.y=(T*.02)%1}skyM.position.copy(camera.position);provUpd(dt);provTraffic(dt);if(!AQM&&(T*2|0)!==((T-dt)*2|0))aqBuild();if(hills)hills.position.set(camera.position.x,gH(P.x,P.y)-8,camera.position.z);for(const f of FLY){f.ph+=f.sp*dt;const x=f.cx+Math.cos(f.ph)*f.r,y=f.cy+Math.sin(f.ph)*f.r;f.m.position.set(x*S,f.h+Math.sin(f.ph*3)*2+gH(x,y),y*S);f.m.rotation.y=-(f.ph+(f.sp>0?Math.PI/2:-Math.PI/2));const fl=Math.sin(T*3+f.ph*5)*.35;f.m.userData.w[0].rotation.x=fl;f.m.userData.w[1].rotation.x=-fl}for(const fl of FLAGS){fl.rotation.y=Math.sin(T*2.1)*.25;fl.scale.x=.92+Math.sin(T*3.3)*.08}if(T-lodT>.6||lodT>T){lodT=T;const cx=camera.position.x,cz=camera.position.z;if(PKU)PKU(cx,cz);if(SCAT)SCAT(cx,cz);updDyn(cx,cz);for(const c of CHUNKM)c.o.visible=(c.x-cx)**2+(c.z-cz)**2<640*640;for(const p of peds)if(p.m)p.m.visible=((p.x*S-cx)**2+(p.y*S-cz)**2)<170*170;for(const c of cars)if(c.m&&c!==P.car)c.m.visible=((c.x*S-cx)**2+(c.y*S-cz)**2)<420*420}clouds.position.set(camera.position.x,gH(P.x,P.y),camera.position.z);shake*=1-5*dt;lighting();sync(dt);renderer.render(scene,camera);
  hudT-=dt;if(hudT<=0){hud();drawMini();hudT=.1}sound();requestAnimationFrame(loop)}
 let playT=0;function play(){if(started||!ready)return;started=true;document.body.classList.add('playing');$('title').style.display='none';audio();if(AC&&AC.state==='suspended')AC.resume();
  if(touch){try{const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;if(fs){const r=fs.call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
