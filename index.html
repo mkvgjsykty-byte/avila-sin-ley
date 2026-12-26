@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#1b1410">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ávila al volante">
+<meta name="apple-mobile-web-app-title" content="España al volante">
 
-<title>Ávila al volante</title>
+<title>España al volante</title>
 <meta name="claude:search" content="Juego de mundo abierto en 3D para móvil ambientado en una Ávila de dibujos: muralla con torreones, catedral, río Adaja y Cuatro Postes. Historia con misiones, robo de coches, pistola, persecuciones policiales con estrellas, radio con emisoras inventadas y ciclo de día y noche. Sandbox de crimen arcade con joystick táctil y botones.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -207,7 +207,7 @@ body.libre #fsb{opacity:.6}
 <button id="pauseb" aria-label="Pausa">❚❚</button>
 <div id="title">
  <svg id="sky" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"></svg>
- <h1>ÁVILA<br><em>AL VOLANTE</em></h1>
+ <h1>ESPAÑA<br><em>AL VOLANTE</em></h1>
  <p class="sub">Conducción libre por la provincia de Ávila · mapa real</p>
  <div class="menu"><button id="play">Conducir</button><button id="newg" class="alt" style="display:none">Nueva partida</button><button class="alt mb" data-p="rally">Rally</button><button class="alt mb" data-p="garaje">Garaje</button><button class="alt mb" data-p="ajustes">Ajustes</button><button class="alt mb" data-p="controles">Controles</button><button class="alt mb" data-p="creditos">Créditos</button></div>
  <p class="note">Mapa real de Ávila con datos © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">colaboradores de OpenStreetMap</a> (ODbL). Relieve: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener" style="color:inherit">AWS Terrain Tiles</a> (SRTM, Mapzen). Alturas de edificios: Dirección General del Catastro. Juego no oficial, personajes inventados.</p>
@@ -2015,8 +2015,10 @@ tap('bF',()=>{fireHeld=true;shoot()});['pointerup','pointercancel','pointerleave
 {const tc=$('touch');const sz=document.createElement('div');sz.id='steer';sz.innerHTML='<div id="wheel"><i></i></div>';tc.appendChild(sz);
  const gb=document.createElement('button');gb.className='tb';gb.id='bG';gb.textContent='ACELERAR';tc.appendChild(gb);
  const wh=sz.querySelector('#wheel');let sid=null,sx0=0;
- sz.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;sx0=e.clientX;steerT=0;try{sz.setPointerCapture(e.pointerId)}catch(_){}wh.style.left=(e.clientX-sz.getBoundingClientRect().left-55)+'px';wh.classList.add('on')});
- sz.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;steerT=clamp((e.clientX-sx0)/62,-1,1);wh.style.transform=`rotate(${steerT*135}deg)`});
+ /* volante fijo: pulsar a su izquierda gira a la izquierda, a su derecha a la derecha; arrastrar también vale */
+ const stAt=x=>{const r=wh.getBoundingClientRect(),d=x-(r.left+r.width/2),dz=10;steerT=Math.abs(d)<dz?0:clamp((d-Math.sign(d)*dz)/55,-1,1);wh.style.transform=`rotate(${steerT*135}deg)`};
+ sz.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;try{sz.setPointerCapture(e.pointerId)}catch(_){}wh.classList.add('on');stAt(e.clientX)});
+ sz.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;stAt(e.clientX)});
  const se=e=>{if(e.pointerId!==sid)return;sid=null;steerT=null;wh.style.transform='';wh.classList.remove('on')};sz.addEventListener('pointerup',se);sz.addEventListener('pointercancel',se);
  gb.addEventListener('pointerdown',e=>{e.preventDefault();gasB=true;gb.classList.add('dn')});['pointerup','pointercancel','pointerleave'].forEach(t=>gb.addEventListener(t,()=>{gasB=false;gb.classList.remove('dn')}))}
 {const fb=document.createElement('button');fb.className='tb';fb.id='bX';fb.textContent='REPARAR';$('touch').appendChild(fb);tap('bX',repairCar)}
