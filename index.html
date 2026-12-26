@@ -1029,7 +1029,7 @@ function terrainPass(skip){if(!DEM)return;scene.updateMatrixWorld(true);const bx
   o.position.y+=gH(c.x/S,c.z/S)}}
 /* ===================== PROVINCIA DE ÁVILA: teselas de 10 km que se cargan mientras conduces ===================== */
 let provK=0,PIDX=null,PFAR=null,PB=null,PMAP=null,PMI=null,PRV=null;const PT=new Map(),PCH=new Map();
-const PCOL={1:[70,92,50],2:[122,120,76],3:[178,165,112],4:[196,178,116],5:[150,150,162],6:[172,160,136],7:[84,124,146]};
+const PCOL={1:[70,92,50],2:[118,122,74],3:[156,160,100],4:[196,178,116],5:[150,150,162],6:[172,160,136],7:[84,124,146]};
 function provSetup(){const f=PIDX.far,dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
  const a=new Uint16Array(dec(f.d).buffer),h=new Float32Array(a.length);for(let i=0;i<a.length;i++)h[i]=a[i]/10-1000;
  PFAR={x0:f.x0,y0:f.y0,st:f.st,nx:f.nx,ny:f.ny,h,c:f.c?dec(f.c):null};PIDX.set=new Set(PIDX.tiles);
@@ -1267,6 +1267,28 @@ function updRally(dt){if(!RALLY)return;if((T*2|0)!==((T-dt)*2|0))rallyObjs();con
  const e=s.p[s.p.length-1];if(RST.k>=s.p.length-3&&dist(c.x,c.y,e[0],e[1])<350){const tt=T-RST.t0,rec=!RBR[s.n]||tt<RBR[s.n];if(rec){RBR[s.n]=tt;try{localStorage.setItem('avila-rally',JSON.stringify(RBR))}catch(_){}}
   big('META · TC'+(s.i+1),fmtR(tt)+(rec?' · ¡NUEVO RÉCORD!':' · récord '+fmtR(RBR[s.n])),3,'win',true);ping(990);RST=null}
  rallyHud()}
+
+/* ===================== TRÁFICO EN LA PROVINCIA (carril derecho, sigue la red real) ===================== */
+let ptT=0;
+function ptPos(s){const p=s.r.p,i=s.i,a=p[i],b=p[i+1],L=dist(a[0],a[1],b[0],b[1])||1,u=s.t/L,dx=(b[0]-a[0])/L*s.dir,dy=(b[1]-a[1])/L*s.dir,off=s.r.ow?0:s.r.w*.24;return[a[0]+(b[0]-a[0])*u-dy*off,a[1]+(b[1]-a[1])*u+dx*off,Math.atan2(dy,dx)]}
+function ptNext(s){const p=s.r.p,e=s.dir>0?p[p.length-1]:p[0],q=s.dir>0?p[p.length-2]:p[1],h0=Math.atan2(e[1]-q[1],e[0]-q[0]);let best=null,bs=1e9;
+ for(const{r}of(RG.get(gk(e[0],e[1]))||[])){if(r===s.r||!r.prov||!r.car||r.k>2)continue;const P0=r.p[0],P1=r.p[r.p.length-1];
+  for(const[pt,dir]of[[P0,1],[P1,-1]]){if(dist(pt[0],pt[1],e[0],e[1])>30)continue;if(r.ow&&dir<0)continue;const n=dir>0?r.p[1]:r.p[r.p.length-2],h=Math.atan2(n[1]-pt[1],n[0]-pt[0]),sc=Math.abs(angD(h,h0))+(r.k>s.r.k?.6:0)+Math.random()*.3;if(sc<bs){bs=sc;best={r,dir}}}}
+ if(!best||bs>2.2)return false;s.r=best.r;s.dir=best.dir;s.i=best.dir>0?0:best.r.p.length-2;const a=best.r.p[s.i],b=best.r.p[s.i+1];s.t=best.dir>0?0:dist(a[0],a[1],b[0],b[1]);s.max=ptMax(best.r);return true}
+const ptMax=r=>(r.k===0?rnd(230,290):r.k===1?rnd(180,230):rnd(110,150));
+function updPT(c,dt){const s=c.pt;if(c.hitT&&T-c.hitT<.2)s.stop=T+4;if(T<(s.stop||0)){c.v*=1-3*dt;return}
+ /* frenar en curva y detrás de otro coche */let tv=s.max;const p=s.r.p,j=Math.min(p.length-1,Math.max(0,s.i+(s.dir>0?3:-2))),k=s.dir>0?s.i:s.i+1;
+ if(p[j]&&p[k]){const h1=Math.atan2(p[j][1]-p[k][1],p[j][0]-p[k][0])+(s.dir>0?0:Math.PI);tv*=1-Math.min(.55,Math.abs(angD(h1,c.a))*.9)}
+ const ca=Math.cos(c.a),sa=Math.sin(c.a);for(const o of cars){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y,fw=dx*ca+dy*sa;if(fw<0||fw>320)continue;if(Math.abs(-dx*sa+dy*ca)>28)continue;tv=Math.min(tv,fw<90?0:Math.max(0,(o.v||0)*Math.cos(angD(o.a,c.a)))+(fw-90)*.6)}
+ c.v+=clamp(tv-c.v,-260*dt,90*dt);let mv=Math.max(0,c.v)*dt;
+ while(mv>0){const a=s.r.p[s.i],b=s.r.p[s.i+1],L=dist(a[0],a[1],b[0],b[1]);if(s.dir>0){const rem=L-s.t;if(mv<rem){s.t+=mv;mv=0}else{mv-=rem;if(s.i<s.r.p.length-2){s.i++;s.t=0}else if(!ptNext(s)){c.dead=true;return}}}
+  else{if(mv<s.t){s.t-=mv;mv=0}else{mv-=s.t;if(s.i>0){s.i--;const a2=s.r.p[s.i],b2=s.r.p[s.i+1];s.t=dist(a2[0],a2[1],b2[0],b2[1])}else if(!ptNext(s)){c.dead=true;return}}}}
+ const[x,y,an]=ptPos(s);c.x=x;c.y=y;c.a+=angD(an,c.a)*Math.min(1,8*dt)}
+function provTraffic(dt){ptT-=dt;if(ptT>0||!PIDX||!started||inDet(P.x,P.y))return;ptT=.7;const want=lowEnd?5:GFX?11:8;let n=0;for(const c of cars)if(c.pt)n++;if(n>=want)return;
+ for(let k=0;k<12;k++){const an=Math.random()*6.283,rr=1600+Math.random()*3600,qx=P.x+Math.cos(an)*rr,qy=P.y+Math.sin(an)*rr,cell=RG.get(gk(qx,qy));if(!cell)continue;const{r,i}=pick(cell);
+  if(!r.prov||!r.car||r.k>2||(r.k===2&&Math.random()<.7)||i>=r.p.length-1)continue;const a=r.p[i],b=r.p[i+1],L=dist(a[0],a[1],b[0],b[1]);if(L<5)continue;
+  const dir=r.ow?1:Math.random()<.5?1:-1,s={r,i,t:L*Math.random(),dir,max:ptMax(r)};const[x,y,ang]=ptPos(s);if(cars.some(c=>dist(c.x,c.y,x,y)<300))continue;
+  const rt=Math.random(),type=rt<.12?'van':rt<.2?'pickup':rt<.26?'moto':null;const c=mkCar(x,y,ang,{type,pt:s,col:pick(COLS)});c.v=s.max*.8;cars.push(c);return}}
 
 /* ===================== ESTADO ===================== */
 const COLS=['#c0392b','#2c6fbb','#e8e2d0','#2f2f33','#d9a62e','#5c8a4a','#8a3b6b','#9aa3ab','#e07b39','#1f7a7a','#f2f2f2'];
@@ -1939,7 +1961,7 @@ function update(dt){
   if(m>.1){const sp=((K.ShiftLeft||K.ShiftRight||(joy.on&&Math.hypot(joy.x,joy.y)>.9))?75:40)*(water(P.x,P.y)?.45:1);
    const nx=P.x+mx*sp*dt,ny=P.y+my*sp*dt;if(!hit(nx,P.y,6))P.x=nx;if(!hit(P.x,ny,6))P.y=ny;P.a+=angD(Math.atan2(my,mx),P.a)*Math.min(1,12*dt);P.walk+=dt*sp}}
  for(const c of cars){if(c===P.car)continue;if(c.wreck){c.v=0;continue}
-  if(c.chase)updChaser(c,dt);else if(c.ai)updAI(c,dt);else drive(c,dt,0,0,true)}
+  if(c.pt)updPT(c,dt);else if(c.chase)updChaser(c,dt);else if(c.ai)updAI(c,dt);else drive(c,dt,0,0,true)}
  cars=cars.filter(c=>{const d=dist(c.x,c.y,P.x,P.y);if(c.dead||(c.wreck&&T-c.dieT>30&&d>1000)||(c.ai&&!c.chase&&d>4800)||(!c.ai&&!c.chase&&c!==P.car&&!c.keep&&d>6000)){dropCar(c);return false}return true});
  updPeds(dt);updProj(dt);collide();wreckCheck();updPicks();
  if(P.car&&!P.car.cop&&!P.car.wreck)LASTC={type:P.car.type,col:P.car.col};if(P.hp<=0)return wasted();
@@ -2017,9 +2039,15 @@ function drawMini(){if(!mapC)return;const k=mapC.width/W,Z=1.2*(2048/32514)/k;mc
  mc.rotate(P.a);mc.fillStyle='#fff';mc.strokeStyle='#000';mc.lineWidth=2/Z;mc.beginPath();mc.moveTo(11/Z,0);mc.lineTo(-7/Z,-7/Z);mc.lineTo(-3/Z,0);mc.lineTo(-7/Z,7/Z);mc.closePath();mc.stroke();mc.fill();mc.restore()}
 /* ---- GPS y mapa completo ---- */
 let WP=null,ROUTE=null,routeT=-9,routeKey='',mapOpen=false;
+let PGL=0,PGN=null;function pgLoad(){if(PGL||!PIDX)return;PGL=1;fetch('prov/graph.json').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;const N=[];
+  for(let i=0;i<g.n.length;i+=2)N.push({x:g.n[i],y:g.n[i+1],e:[]});
+  for(const[a,b,k,ow,mid]of g.e){const A=N[a],B=N[b],pts=[[A.x,A.y],...pairs(mid),[B.x,B.y]];let len=0;for(let i=1;i<pts.length;i++)len+=dist(pts[i][0],pts[i][1],pts[i-1][0],pts[i-1][1]);const e={a:A,b:B,w:k===0?95:k===1?66:48,pts,len,ow:0};A.e.push(e);B.e.push(e)}
+  /* quedarse con la red principal conectada */let best=null;const seen=new Set();for(const n of N){if(seen.has(n))continue;const q=[n];seen.add(n);for(let h=0;h<q.length;h++)for(const e of q[h].e){const o=e.a===q[h]?e.b:e.a;if(!seen.has(o)){seen.add(o);q.push(o)}}if(!best||q.length>best.length)best=q}
+  PGN=best;routeT=-9}).catch(()=>{})}
+function pgNear(x,y){let b=null,bd=1e18;for(const n of PGN){const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;b=n}}return b}
 let MAINC=null;function mainComp(){if(MAINC)return;let best=null;const seen=new Set();for(const n of NODES){if(!n.e.length||seen.has(n))continue;const q=[n];seen.add(n);for(let h=0;h<q.length;h++)for(const e of q[h].e){const o=e.a===q[h]?e.b:e.a;if(!seen.has(o)){seen.add(o);q.push(o)}}if(!best||q.length>best.length)best=q}MAINC=new Set(best)}
 function nearNode(x,y){mainComp();let b=null,bd=1e18;for(const n of NODES){if(!n.e.length||!MAINC.has(n))continue;const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;b=n}}return b}
-function gpsRoute(sx,sy,tx,ty){const s0=nearNode(sx,sy),t0=nearNode(tx,ty);if(!s0||!t0)return null;if(s0===t0)return[[sx,sy],[tx,ty]];
+function gpsRoute(sx,sy,tx,ty){const pg=PGN&&(!inDet(sx,sy)||!inDet(tx,ty)),s0=pg?pgNear(sx,sy):nearNode(sx,sy),t0=pg?pgNear(tx,ty):nearNode(tx,ty);if(!s0||!t0)return null;if(s0===t0)return[[sx,sy],[tx,ty]];
  const dist2=new Map(),prev=new Map(),H=[[0,s0]];dist2.set(s0,0);
  const push=(d,n)=>{H.push([d,n]);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
  const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
@@ -2081,7 +2109,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 addEventListener('resize',resize);resize();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- update(dt);syncCamera(dt);updRain(dt);if(waterTex){waterTex.offset.x=(T*.05)%1;waterTex.offset.y=(T*.02)%1}skyM.position.copy(camera.position);provUpd(dt);if(hills)hills.position.set(camera.position.x,gH(P.x,P.y)-8,camera.position.z);for(const f of FLY){f.ph+=f.sp*dt;const x=f.cx+Math.cos(f.ph)*f.r,y=f.cy+Math.sin(f.ph)*f.r;f.m.position.set(x*S,f.h+Math.sin(f.ph*3)*2+gH(x,y),y*S);f.m.rotation.y=-(f.ph+(f.sp>0?Math.PI/2:-Math.PI/2));const fl=Math.sin(T*3+f.ph*5)*.35;f.m.userData.w[0].rotation.x=fl;f.m.userData.w[1].rotation.x=-fl}for(const fl of FLAGS){fl.rotation.y=Math.sin(T*2.1)*.25;fl.scale.x=.92+Math.sin(T*3.3)*.08}if(T-lodT>.6||lodT>T){lodT=T;const cx=camera.position.x,cz=camera.position.z;if(PKU)PKU(cx,cz);if(SCAT)SCAT(cx,cz);updDyn(cx,cz);for(const c of CHUNKM)c.o.visible=(c.x-cx)**2+(c.z-cz)**2<640*640;for(const p of peds)if(p.m)p.m.visible=((p.x*S-cx)**2+(p.y*S-cz)**2)<170*170;for(const c of cars)if(c.m&&c!==P.car)c.m.visible=((c.x*S-cx)**2+(c.y*S-cz)**2)<420*420}clouds.position.set(camera.position.x,gH(P.x,P.y),camera.position.z);shake*=1-5*dt;lighting();sync(dt);renderer.render(scene,camera);
+ update(dt);syncCamera(dt);updRain(dt);if(waterTex){waterTex.offset.x=(T*.05)%1;waterTex.offset.y=(T*.02)%1}skyM.position.copy(camera.position);provUpd(dt);provTraffic(dt);if(hills)hills.position.set(camera.position.x,gH(P.x,P.y)-8,camera.position.z);for(const f of FLY){f.ph+=f.sp*dt;const x=f.cx+Math.cos(f.ph)*f.r,y=f.cy+Math.sin(f.ph)*f.r;f.m.position.set(x*S,f.h+Math.sin(f.ph*3)*2+gH(x,y),y*S);f.m.rotation.y=-(f.ph+(f.sp>0?Math.PI/2:-Math.PI/2));const fl=Math.sin(T*3+f.ph*5)*.35;f.m.userData.w[0].rotation.x=fl;f.m.userData.w[1].rotation.x=-fl}for(const fl of FLAGS){fl.rotation.y=Math.sin(T*2.1)*.25;fl.scale.x=.92+Math.sin(T*3.3)*.08}if(T-lodT>.6||lodT>T){lodT=T;const cx=camera.position.x,cz=camera.position.z;if(PKU)PKU(cx,cz);if(SCAT)SCAT(cx,cz);updDyn(cx,cz);for(const c of CHUNKM)c.o.visible=(c.x-cx)**2+(c.z-cz)**2<640*640;for(const p of peds)if(p.m)p.m.visible=((p.x*S-cx)**2+(p.y*S-cz)**2)<170*170;for(const c of cars)if(c.m&&c!==P.car)c.m.visible=((c.x*S-cx)**2+(c.y*S-cz)**2)<420*420}clouds.position.set(camera.position.x,gH(P.x,P.y),camera.position.z);shake*=1-5*dt;lighting();sync(dt);renderer.render(scene,camera);
  hudT-=dt;if(hudT<=0){hud();drawMini();hudT=.1}sound();requestAnimationFrame(loop)}
 let playT=0;function play(){if(started||!ready)return;started=true;document.body.classList.add('playing');$('title').style.display='none';audio();if(AC&&AC.state==='suspended')AC.resume();
  if(touch){try{const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;if(fs){const r=fs.call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
@@ -2110,7 +2138,7 @@ async function boot(hd){
  $('play').disabled=true;$('play').textContent='Cargando Ávila…';
  let d;try{d=await getData()}catch(e){$('err').textContent='No se ha podido cargar el mapa de Ávila. Recarga la página.';$('err').style.display='block';return}
  $('play').textContent='Construyendo la ciudad…';await new Promise(r=>setTimeout(r,30));
- buildWorld(d);if(PIDX){provSetup();rallyLoad()}buildScene();makeYemas();makeStory();makePicks();makeShops();makeEscuela();makeCopSites();makePassCars();makeFuel();terrainPass(new Set([skyM,clouds,rainL,hills,beam,ring,giver,...YEM.map(q=>q.m),...PICK.map(q=>q.m),...FLY.map(f=>f.m)].filter(Boolean)));{const s=STORY.find(q=>q.id==='arrabal');ARR=s.steps[0].p}makeDams();
+ buildWorld(d);if(PIDX){provSetup();rallyLoad();setTimeout(pgLoad,4000)}buildScene();makeYemas();makeStory();makePicks();makeShops();makeEscuela();makeCopSites();makePassCars();makeFuel();terrainPass(new Set([skyM,clouds,rainL,hills,beam,ring,giver,...YEM.map(q=>q.m),...PICK.map(q=>q.m),...FLY.map(f=>f.m)].filter(Boolean)));{const s=STORY.find(q=>q.id==='arrabal');ARR=s.steps[0].p}makeDams();
  pm=pedMesh('#f2a93b','#e7b48c','#1c120c',true);hand=new THREE.Group();hand.position.set(.6,1.42,.255);for(let i=0;i<7;i++)hand.add(i?wModel(i):new THREE.Group());pm.add(hand);
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  $('play').textContent='Buscando tu partida…';const cloud=await Promise.race([cloudP,new Promise(r=>setTimeout(()=>r(null),5000))]);
