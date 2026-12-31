@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Fogón registros de cocina</title>
+<meta name="claude:search" content="App para bares y restaurantes que sustituye las hojas de papel del autocontrol sanitario (APPCC). Se anotan temperaturas de neveras y congeladores, limpieza, mercancía, elaborados y aceite, y se saca un PDF del mes. Las cámaras se ven como termostatos digitales negros sobre fondo claro y amarillo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Los registros de higiene de tu bar, anotados en un minuto y listos para la inspección.">
+<meta name="theme-color" content="#f7c51e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<header id="cab"></header>
+<main id="vista"></main>
+<nav id="menu" aria-label="Secciones"><button data-v="hoy">Hoy</button><button data-v="historial">Historial</button><button data-v="local">Mi local</button></nav>
+<div id="aviso" role="status" aria-live="polite"></div>
+<dialog id="caja" aria-labelledby="caja-t"><form id="caja-f" novalidate></form></dialog>
+<script src="logica.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body></html>
