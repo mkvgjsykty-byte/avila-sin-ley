@@ -1,0 +1,75 @@
+@font-face{font-family:Archivo;src:url(lib/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--azul:light-dark(#1c3fa8,#12245c);--azul2:light-dark(#16338a,#0c1a45);--mesa:light-dark(#d9dce3,#0a0d16);--papel:light-dark(#fff,#1a1d27);--tinta:light-dark(#16181d,#eceef4);--gris:light-dark(#5a606c,#a3a9b8);--raya:light-dark(#cfd3db,#363b49);--rojo:light-dark(#c62b17,#ff7a66);--boton:light-dark(#c62b17,#c62b17);--enlace:light-dark(#1c3fa8,#9db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mesa);color:var(--tinta);font:16px/1.45 Archivo,system-ui,sans-serif}
+h1,h2,p{margin:0}h1{font-size:34px;font-weight:800;line-height:1.05;letter-spacing:-.02em}h2{font-size:19px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.boton{min-height:44px;padding:0 16px;border:1px solid var(--raya);border-radius:6px;background:var(--papel);font-weight:600;cursor:pointer}
+button.fuerte{background:var(--boton);border-color:var(--boton);color:#fff}
+button.liso{border:0;background:none;color:var(--enlace);padding:0 8px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--raya);border-radius:6px;background:var(--papel)}
+textarea{resize:vertical;display:block}
+label{display:block;font-size:14px;color:var(--gris);margin:12px 0 4px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fila>.crece{flex:1}
+.error{color:var(--rojo)}
+#app{height:100%}
+section{height:100%;overflow-y:auto}
+body:not([data-ver=hoja]) #hoja,body[data-ver=hoja] #lista{display:none}
+#lista{background:var(--azul);color:#fff}
+#lista header{padding:20px 16px 18px}
+#lista header .fila{justify-content:space-between}
+#lista .liso{color:#fff}
+.pend{font-size:clamp(38px,12vw,50px);font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:22px;font-variant-numeric:tabular-nums}
+.pend+p{margin:6px 0 18px}
+#lista input{background:var(--azul2);border-color:transparent;color:#fff}#lista input::placeholder{color:#c9d3f2}
+#nuevo{width:100%;min-height:52px;margin-bottom:12px;font-size:17px}
+#filas{list-style:none;margin:0;padding:0 0 40px}
+#filas li{border-top:1px solid #ffffff2e}
+#filas .p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;border:0;border-radius:0;background:none;color:#fff;padding:12px 16px;font-weight:400}
+#filas .p[aria-current=true]{background:var(--azul2)}
+#filas b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#filas .p>span{font-size:14px;color:#dbe2f8}#filas .p>:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.toca{margin:0 16px 12px}.toca button{background:#fff;color:#16338a;border-color:#fff}
+.vacio{padding:20px 16px}
+#hoja{padding:12px 12px 0}
+.papel{background:var(--papel);max-width:820px;margin:0 auto;padding:16px;border-radius:3px}
+.barra{max-width:820px;margin:0 auto 10px;display:flex;gap:4px;justify-content:space-between;align-items:center}
+.cab{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;margin-bottom:6px}
+.cab select{width:auto}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 14px}
+.lineas{margin:18px 0 0;border-top:2px solid var(--tinta)}
+.l{display:grid;grid-template-columns:1.1fr 1fr 1.3fr 1.4fr 44px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--raya)}
+.l .d{grid-column:1/-1;font-weight:600;border-color:transparent;padding-left:0}.l .d:hover,.l .d:focus{border-color:var(--raya);padding-left:10px}
+.l input:not(.d){text-align:right;padding-inline:6px}.l select{padding-inline:4px}
+.l output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.l .quita{border:0;background:none;padding:0;color:var(--gris);font-size:22px}
+.l .falta{border-color:var(--rojo);border-width:2px}
+.dicta{margin-top:14px;padding:12px;background:light-dark(#fff3bf,#3a3315);border-radius:4px}
+.dicta label{margin:0 0 6px;color:var(--tinta);font-weight:600;font-size:16px}
+.dicta p{font-size:14px;margin:6px 0 10px}
+.tot{margin:18px 0 0 auto;max-width:380px}
+.tot div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.tot input,.tot select{width:auto;max-width:200px}.tot #dto{width:76px;text-align:right}
+.tot .gran{border-top:2px solid var(--tinta);font-size:28px;font-weight:800;letter-spacing:-.02em}
+.firmado{margin-top:18px;border:2px solid var(--enlace);border-radius:4px;padding:12px}.firmado img{display:block;height:80px;max-width:100%;background:#fff;margin:8px 0}
+.pie{position:sticky;bottom:0;max-width:820px;margin:0 auto;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:var(--mesa);display:flex;gap:8px}.pie button{flex:1;padding:0 8px}
+fieldset{border:0;padding:0;margin:0}
+.ajustes h2{margin-top:26px}.ajustes .nota{color:var(--gris);font-size:14px;margin-top:4px}
+.tar{display:grid;grid-template-columns:minmax(0,1fr) 70px 84px 44px;gap:6px;margin-top:6px}
+.tar button{padding:0;border:0;font-size:22px;color:var(--gris)}
+#logo-v{height:64px;max-width:100%;background:#fff;display:block;margin:6px 0}
+input[type=file]{padding:9px}
+#aviso{position:fixed;inset:auto 12px 84px;margin:auto;max-width:460px;background:#16181d;color:#fff;border-radius:6px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+#aviso.si{display:flex}#aviso button{background:none;border:0;color:#ffd23e;min-height:36px}
+dialog{border:0;border-radius:6px;background:var(--papel);color:var(--tinta);padding:18px;width:min(620px,calc(100vw - 20px))}dialog::backdrop{background:#0009}
+#firma-c{display:block;width:100%;height:210px;background:#fff;border:1px solid var(--raya);border-bottom:3px solid #1c3fa8;margin:12px 0;touch-action:none}
+dialog .fila button{flex:1}
+@media(min-width:860px){
+ #app{display:grid;grid-template-columns:350px minmax(0,1fr)}
+ body #lista,body #hoja{display:block!important}
+ .volver{visibility:hidden}#hoja{padding:22px 26px 0}.papel{padding:28px 32px}
+ .l{grid-template-columns:minmax(0,1fr) 76px 76px 92px 104px 44px}.l .d{grid-column:auto}
+}

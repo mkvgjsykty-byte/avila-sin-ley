@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Tajo presupuestos</title>
+<meta name="claude:search" content="App para que fontaneros, electricistas, pintores y reformistas hagan presupuestos en la obra. Se dictan o escriben las partidas, calcula impuestos y total, el cliente firma en pantalla y se saca un PDF. Aspecto de talonario de papel sobre azul de tiralíneas. Generador de presupuestos para autónomos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Presupuestos de obra dictados, firmados y enviados antes de salir de casa del cliente.">
+<meta name="theme-color" content="#1c3fa8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<main id="app">
+  <section id="lista" aria-label="Presupuestos"></section>
+  <section id="hoja" aria-label="Presupuesto abierto"></section>
+</main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<dialog id="firma" aria-labelledby="firma-t"><form method="dialog" id="firma-f">
+  <h2 id="firma-t">Firma del cliente</h2>
+  <p id="firma-r"></p>
+  <label for="firma-n">Nombre de quien firma</label><input id="firma-n" autocomplete="off" required>
+  <canvas id="firma-c" aria-label="Espacio para firmar con el dedo"></canvas>
+  <p id="firma-e" class="error" role="alert"></p>
+  <div class="fila"><button type="button" id="firma-x">Cancelar</button><button type="button" id="firma-b">Borrar</button><button class="fuerte" id="firma-ok">Aceptar</button></div>
+</form></dialog>
+<script src="logica.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body></html>
